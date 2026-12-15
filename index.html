@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mini-lab — 50 çalışan araç</title>
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#111823; --line:#1e2a3a; --fg:#e7eef8; --dim:#8fa0b6;
+    --accent:#57b3ff; --ok:#2ecc8f; --bad:#ef5f5f; --warn:#f0a742; --chip:#16202d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+       font:14.5px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+  header{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;
+         justify-content:space-between;flex-wrap:wrap;position:sticky;top:0;background:#0b0f14f2;backdrop-filter:blur(6px);z-index:5}
+  h1{font-size:17px;margin:0;letter-spacing:-.3px}
+  h1 span{color:var(--dim);font-weight:400}
+  .badge{font-size:11.5px;border:1px solid var(--line);border-radius:20px;padding:3px 10px;color:var(--dim)}
+  .badge.ok{color:var(--ok);border-color:#1f5c45} .badge.bad{color:var(--bad);border-color:#5c2626}
+  main{display:grid;grid-template-columns:290px 1fr;min-height:calc(100vh - 62px)}
+  nav{border-right:1px solid var(--line);padding:12px;overflow:auto;max-height:calc(100vh - 62px)}
+  .search{width:100%;background:var(--chip);border:1px solid var(--line);color:var(--fg);border-radius:9px;
+          padding:8px 10px;font:inherit;font-size:13px;margin-bottom:10px}
+  nav h4{margin:14px 0 6px;font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;color:var(--dim)}
+  nav button{display:block;width:100%;text-align:left;background:none;border:0;color:#c9d6e6;
+             padding:5px 7px;border-radius:7px;font:inherit;font-size:12.8px;cursor:pointer;line-height:1.35}
+  nav button:hover{background:#141d29;color:#fff}
+  nav button.on{background:#16283c;color:#fff;box-shadow:inset 2px 0 0 var(--accent)}
+  section.tool{padding:24px 26px 60px;max-width:760px}
+  .kicker{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--dim)}
+  h2{font-size:24px;letter-spacing:-.6px;margin:4px 0 6px}
+  .desc{color:#b9c7d8;margin:0 0 16px}
+  .formula{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:var(--chip);
+           border:1px solid var(--line);border-radius:8px;padding:8px 11px;color:#9fd2ff;margin-bottom:16px;overflow:auto}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:14px}
+  label{display:block;font-size:11.5px;color:var(--dim);margin-bottom:4px}
+  input{width:100%;background:#0d1520;border:1px solid var(--line);color:var(--fg);border-radius:8px;
+        padding:8px 10px;font:inherit;font-size:14px}
+  input:focus{outline:none;border-color:var(--accent)}
+  .out{border:1px solid #1f4a6b;background:linear-gradient(180deg,#0f1c2a,#0c1620);border-radius:12px;padding:14px 16px;margin-top:8px}
+  .out b{display:block;font-size:30px;letter-spacing:-1px;color:#fff;font-variant-numeric:tabular-nums}
+  .out span{font-size:12px;color:var(--dim)}
+  .test{margin-top:14px;font-size:12px;color:var(--dim)}
+  .test .ok{color:var(--ok)} .test .bad{color:var(--bad)}
+  footer{padding:16px 20px;border-top:1px solid var(--line);color:var(--dim);font-size:11.5px;display:flex;gap:16px;flex-wrap:wrap}
+  footer a{color:var(--accent);text-decoration:none}
+  @media(max-width:760px){main{grid-template-columns:1fr}nav{border-right:0;border-bottom:1px solid var(--line);max-height:220px}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>mini-lab <span>· 50 çalışan araç</span></h1>
+    <div class="badge" id="badge">öz-test çalışıyor…</div>
+  </div>
+  <div class="badge" id="count">50 araç · 8 alan</div>
+</header>
+
+<main>
+  <nav id="nav"></nav>
+  <section class="tool" id="tool"></section>
+</main>
+
+<footer>
+  <span>Her araç formülünü gösterir ve açılışta kendi testini çalıştırır.</span>
+  <a href="https://husseyinkaraoglu-alt.github.io/dc-field-kit/">dc-field-kit</a>
+  <a href="https://husseyinkaraoglu-alt.github.io/dc-energy-kit/">dc-energy-kit</a>
+  <span>Hüseyin Karaoğlu · MIT</span>
+</footer>
+
+<script src="tools-a.js"></script>
+<script src="tools-b.js"></script>
+<script src="tools-c.js"></script>
+<script>
+(function(){
+  var T = window.LAB || [];
+  var byDom = {};
+  T.forEach(function(t){ (byDom[t.d] = byDom[t.d] || []).push(t); });
+
+  // ---- öz-test: her araç kendi test vakasını çalıştırır ----
+  function runOne(t, v){
+    try { return t.calc(v); } catch(e){ return {r:NaN, u:"hata"}; }
+  }
+  function same(a, b, tol){
+    if(typeof a === "number" && typeof b === "number"){
+      if(Number.isNaN(a) || Number.isNaN(b)) return false;
+      return Math.abs(a-b) <= (tol != null ? tol : 0.001);
+    }
+    return String(a) === String(b);
+  }
+  var passed = 0;
+  T.forEach(function(t){
+    var r = runOne(t, t.test.v);
+    var ok = same(r.r, t.test.e, t.test.tol);
+    t._ok = ok; t._got = r.r;
+    if(ok) passed++;
+  });
+  var badge = document.getElementById("badge");
+  badge.textContent = passed + "/" + T.length + " öz-test geçti";
+  badge.className = "badge " + (passed === T.length ? "ok" : "bad");
+  document.getElementById("count").textContent = T.length + " araç · " + Object.keys(byDom).length + " alan";
+
+  // ---- gezinme ----
+  var nav = document.getElementById("nav");
+  function renderNav(q){
+    nav.innerHTML = "";
+    var input = document.createElement("input");
+    input.className = "search"; input.placeholder = "ara: pue, token, kdv…";
+    input.value = q || "";
+    input.oninput = function(){ renderNav(input.value); };
+    nav.appendChild(input);
+    Object.keys(byDom).sort().forEach(function(d){
+      var items = byDom[d].filter(function(t){
+        return !q || (t.n + " " + t.desc).toLowerCase().indexOf(q.toLowerCase()) > -1;
+      });
+      if(!items.length) return;
+      var h = document.createElement("h4"); h.textContent = d + " · " + items.length; nav.appendChild(h);
+      items.forEach(function(t){
+        var b = document.createElement("button");
+        b.textContent = (t._ok ? "✓ " : "✕ ") + t.n;
+        b.className = (current && current.id === t.id) ? "on" : "";
+        b.onclick = function(){ select(t.id); };
+        nav.appendChild(b);
+      });
+    });
+  }
+
+  // ---- araç paneli ----
+  var current = null;
+  function select(id){
+    current = T.filter(function(t){ return t.id === id; })[0] || T[0];
+    renderNav(document.querySelector(".search") ? document.querySelector(".search").value : "");
+    var host = document.getElementById("tool");
+    host.innerHTML = '<div class="kicker">'+current.d+'</div><h2>'+current.n+'</h2>'+
+      '<p class="desc">'+current.desc+'</p><div class="formula">'+current.f+'</div>'+
+      '<div class="grid" id="fields"></div><div class="out" id="out"><b>—</b><span></span></div>'+
+      '<div class="test" id="testline"></div>';
+    var fields = document.getElementById("fields");
+    current.fields.forEach(function(f){
+      var wrap = document.createElement("div");
+      var lab = document.createElement("label"); lab.textContent = f[1];
+      var inp = document.createElement("input");
+      inp.value = f[2]; inp.dataset.k = f[0];
+      inp.oninput = compute;
+      wrap.appendChild(lab); wrap.appendChild(inp); fields.appendChild(wrap);
+    });
+    var tl = document.getElementById("testline");
+    tl.innerHTML = current._ok
+      ? '<span class="ok">✓ öz-test geçti</span> — beklenen ' + current.test.e + ', bulunan ' + current._got
+      : '<span class="bad">✕ öz-test başarısız</span> — beklenen ' + current.test.e + ', bulunan ' + current._got;
+    compute();
+  }
+  function compute(){
+    var v = {};
+    document.querySelectorAll("#fields input").forEach(function(i){ v[i.dataset.k] = i.value; });
+    var out;
+    try { out = current.calc(v); } catch(e){ out = {r:"geçersiz girdi", u:""}; }
+    var b = document.querySelector("#out b"), s = document.querySelector("#out span");
+    var val = out.r;
+    if(typeof val === "number"){
+      val = Math.abs(val) >= 1000 ? val.toLocaleString("tr-TR",{maximumFractionDigits:1})
+                                  : val.toLocaleString("tr-TR",{maximumFractionDigits:3});
+    }
+    b.textContent = val;
+    s.textContent = out.u || "";
+  }
+
+  renderNav("");
+  select(T.length ? T[0].id : null);
+})();
+</script>
+</body>
+</html>
