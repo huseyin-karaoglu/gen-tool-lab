@@ -54,4 +54,5 @@ Testi yazmadan ekleme: `node tests/selftest.mjs` kırmızı yanar. Kural bu.
 
 ## Lisans
 
-MIT — [LICENSE](LICENSE). Yazan: **Hüseyin Karaoğlu**.
+MIT — [LICENSE](LICENSE).
+Yazan: **Hüseyin Karaoğlu** — Kritik Altyapı ve Veri Merkezi Yöneticisi · 20+ yıl BT altyapı; 2018'den beri test ve devreye alma.
