@@ -4,7 +4,7 @@ Tek sayfada **50 mini araç**: yapay zekâ/LLM maliyeti, finans, IT/BT, ağ, IoT
 operasyon. Her araç kendi formülünü gösterir, girdiyi alır, sonucu hesaplar — ve sayfa açılırken
 **kendi test vakasını** çalıştırır. Üstteki rozet ya `50/50 öz-test geçti` der ya da kırmızıya döner.
 
-**Canlı:** https://husseyinkaraoglu-alt.github.io/mini-lab/
+**Canlı:** https://huseyin-karaoglu.github.io/mini-lab/
 
 ## Neden böyle
 
