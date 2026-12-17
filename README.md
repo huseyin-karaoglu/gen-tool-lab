@@ -14,12 +14,13 @@ Sertifika listesi bir iddiadır; çalışan hesap bir kanıttır. Bu yüzden her
 
 1. **Formül** — kutuda yazılı, gizli değil. Yanlışsa tartışabilirsin.
 2. **Sonuç** — girdiye göre anında, birim etiketli.
-3. **Öz-test** — her araç, tanımlı bir vaka ile kendi kendini doğrular. Test geçmeyen araç yayına girmez.
+3. **Öz-test** — her araç, tanımlı bir vaka ile kendi kendini doğrular; ayrıca formdan gelen
+   string girdiyle de aynı sonucu vermek zorundadır. Test geçmeyen araç yayına girmez.
 
 Bağımsız doğrulama tarayıcı olmadan da çalışır:
 
 ```bash
-node tests/selftest.mjs   # 50 araç · 8 alan · 50 test
+node tests/selftest.mjs   # 50 araç · 8 alan · 50 sayısal + 50 form-girdisi testi
 ```
 
 ## İçerik

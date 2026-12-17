@@ -1,5 +1,15 @@
 /* 50 mini araç — bölüm 1: AI/LLM, Finans, IT/BT (22 araç) */
 window.LAB = window.LAB || [];
+
+/* Form girdisi string gelir; sayısal alanları sayıya çevirir. Sayfa ve node testi aynı
+   fonksiyonu kullanır ki "form yolu" da test edilmiş olsun. */
+window.LAB_coerce = function(raw, def){
+  var s = String(raw == null ? "" : raw).trim();
+  if(s === "") return raw;
+  var n = Number(s.replace(",", "."));
+  return (typeof def === "number" && !isNaN(n)) ? n : raw;
+};
+
 window.LAB.push(
 {id:"token-cost", d:"AI / LLM", n:"Token maliyeti", desc:"Bir isteğin giriş/çıkış token maliyetini hesaplar.",
  f:"giriş/1e6×giriş fiyatı + çıkış/1e6×çıkış fiyatı", fields:[["in","Giriş token",1000000],["out","Çıkış token",500000],["pin","Giriş fiyatı ($/1M)",3],["pout","Çıkış fiyatı ($/1M)",15]],

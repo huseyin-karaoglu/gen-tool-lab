@@ -89,42 +89,56 @@
     }
     return String(a) === String(b);
   }
-  var passed = 0;
+  function coerce(raw, def){ return (window.LAB_coerce || function(r){ return r; })(raw, def); }
+  function calcUI(t, v){
+    var c = {};
+    t.fields.forEach(function(f){ c[f[0]] = coerce(v[f[0]], f[2]); });
+    return runOne(t, c);
+  }
+  var passed = 0, formPassed = 0;
   T.forEach(function(t){
     var r = runOne(t, t.test.v);
     var ok = same(r.r, t.test.e, t.test.tol);
-    t._ok = ok; t._got = r.r;
+    // Form input.value'ları string verir; aynı araç string girdiyle de aynı sonucu vermeli.
+    var sv = {};
+    Object.keys(t.test.v).forEach(function(k){ sv[k] = String(t.test.v[k]); });
+    var r2 = calcUI(t, sv);
+    var ok2 = same(r2.r, t.test.e, t.test.tol);
+    t._ok = ok && ok2; t._got = r.r; t._gotForm = r2.r;
     if(ok) passed++;
+    if(ok2) formPassed++;
   });
   var badge = document.getElementById("badge");
-  badge.textContent = passed + "/" + T.length + " öz-test geçti";
-  badge.className = "badge " + (passed === T.length ? "ok" : "bad");
+  badge.textContent = passed + "/" + T.length + " öz-test · form " + formPassed + "/" + T.length;
+  badge.className = "badge " + ((passed === T.length && formPassed === T.length) ? "ok" : "bad");
   document.getElementById("count").textContent = T.length + " araç · " + Object.keys(byDom).length + " alan";
 
-  // ---- gezinme ----
+  // ---- gezinme (arama kutusu kalıcı; her tuşta yeniden yaratılmaz) ----
   var nav = document.getElementById("nav");
-  function renderNav(q){
-    nav.innerHTML = "";
-    var input = document.createElement("input");
-    input.className = "search"; input.placeholder = "ara: pue, token, kdv…";
-    input.value = q || "";
-    input.oninput = function(){ renderNav(input.value); };
-    nav.appendChild(input);
+  var search = document.createElement("input");
+  search.className = "search"; search.placeholder = "ara: pue, token, kdv…";
+  search.oninput = function(){ renderList(search.value); };
+  var navList = document.createElement("div");
+  nav.appendChild(search); nav.appendChild(navList);
+
+  function renderList(q){
+    navList.innerHTML = "";
     Object.keys(byDom).sort().forEach(function(d){
       var items = byDom[d].filter(function(t){
         return !q || (t.n + " " + t.desc).toLowerCase().indexOf(q.toLowerCase()) > -1;
       });
       if(!items.length) return;
-      var h = document.createElement("h4"); h.textContent = d + " · " + items.length; nav.appendChild(h);
+      var h = document.createElement("h4"); h.textContent = d + " · " + items.length; navList.appendChild(h);
       items.forEach(function(t){
         var b = document.createElement("button");
         b.textContent = (t._ok ? "✓ " : "✕ ") + t.n;
         b.className = (current && current.id === t.id) ? "on" : "";
         b.onclick = function(){ select(t.id); };
-        nav.appendChild(b);
+        navList.appendChild(b);
       });
     });
   }
+  function renderNav(q){ if(q != null) search.value = q; renderList(search.value); }
 
   // ---- araç paneli ----
   var current = null;
@@ -153,9 +167,12 @@
   }
   function compute(){
     var v = {};
-    document.querySelectorAll("#fields input").forEach(function(i){ v[i.dataset.k] = i.value; });
+    current.fields.forEach(function(f){
+      var el = document.querySelector('#fields input[data-k="'+f[0]+'"]');
+      v[f[0]] = el ? el.value : f[2];
+    });
     var out;
-    try { out = current.calc(v); } catch(e){ out = {r:"geçersiz girdi", u:""}; }
+    try { out = calcUI(current, v); } catch(e){ out = {r:"geçersiz girdi", u:""}; }
     var b = document.querySelector("#out b"), s = document.querySelector("#out span");
     var val = out.r;
     if(typeof val === "number"){

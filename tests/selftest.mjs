@@ -24,6 +24,18 @@ for (const t of tools) {
       ? Math.abs(got.r - t.test.e) <= (t.test.tol ?? 0.001)
       : String(got.r) === String(t.test.e);
   if (!ok) fail.push(`${t.id}: beklenen ${t.test.e}, bulunan ${got.r}`);
+
+  // Form yolu: input.value string verir; aynı sonucu vermeli.
+  const sv = {};
+  for (const k of Object.keys(t.test.v)) sv[k] = String(t.test.v[k]);
+  const coerced = {};
+  for (const f of t.fields) coerced[f[0]] = ctx.window.LAB_coerce(sv[f[0]], f[2]);
+  const gotForm = t.calc(coerced).r;
+  const okForm =
+    typeof gotForm === "number" && typeof t.test.e === "number"
+      ? Math.abs(gotForm - t.test.e) <= (t.test.tol ?? 0.001)
+      : String(gotForm) === String(t.test.e);
+  if (!okForm) fail.push(`${t.id} [form]: beklenen ${t.test.e}, bulunan ${gotForm}`);
 }
 
 const domains = [...new Set(tools.map((t) => t.d))];
