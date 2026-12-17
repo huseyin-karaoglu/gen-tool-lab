@@ -1,10 +1,10 @@
-# mini-lab — 50 çalışan araç
+# gen-tool-lab — 50 çalışan araç
 
 Tek sayfada **50 mini araç**: yapay zekâ/LLM maliyeti, finans, IT/BT, ağ, IoT, enerji, uyum ve
 operasyon. Her araç kendi formülünü gösterir, girdiyi alır, sonucu hesaplar — ve sayfa açılırken
 **kendi test vakasını** çalıştırır. Üstteki rozet ya `50/50 öz-test geçti` der ya da kırmızıya döner.
 
-**Canlı:** https://huseyin-karaoglu.github.io/mini-lab/
+**Canlı:** https://huseyin-karaoglu.github.io/gen-tool-lab/
 
 ## Neden böyle
 
