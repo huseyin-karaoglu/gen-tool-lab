@@ -1,5 +1,7 @@
 # gen-tool-lab — 50 çalışan araç
 
+> **Adlandırma:** [`<alan>-<konu>-<tip>`](https://github.com/huseyin-karaoglu/gen-idea-atlas/blob/main/standards/repo-naming.md) standardına uyar.
+
 Tek sayfada **50 mini araç**: yapay zekâ/LLM maliyeti, finans, IT/BT, ağ, IoT, enerji, uyum ve
 operasyon. Her araç kendi formülünü gösterir, girdiyi alır, sonucu hesaplar — ve sayfa açılırken
 **kendi test vakasını** çalıştırır. Üstteki rozet ya `50/50 öz-test geçti` der ya da kırmızıya döner.
